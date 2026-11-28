@@ -1,12 +1,32 @@
 import { addSentryBreadcrumb, captureClientError } from '../utils/sentry';
 
+const PROD_API_URL = 'https://nexis-social-platform.onrender.com';
+const TOKEN_STORAGE_KEY = 'nexis_android_access_token';
+
+export function getStoredAccessToken() {
+  try {
+    return localStorage.getItem(TOKEN_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setStoredAccessToken(token) {
+  try {
+    if (token) localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    else localStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function getApiBaseUrl() {
   const envUrl = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
   if (envUrl) return envUrl;
   if (typeof window !== 'undefined' && window.Capacitor?.isNativePlatform?.()) {
-    return 'http://10.0.2.2:3001';
+    return PROD_API_URL;
   }
-  return '';
+  return PROD_API_URL;
 }
 
 export function resolveApiUrl(path) {
@@ -23,7 +43,12 @@ async function tryRefreshToken() {
       method: 'POST',
       credentials: 'include',
     })
-      .then((res) => res.ok)
+      .then(async (res) => {
+        if (!res.ok) return false;
+        const data = await res.json().catch(() => ({}));
+        if (data?.accessToken) setStoredAccessToken(data.accessToken);
+        return true;
+      })
       .catch(() => false)
       .finally(() => {
         refreshPromise = null;
@@ -37,6 +62,11 @@ export async function apiFetch(path, options = {}, retry = true) {
   const isFormData = options.body instanceof FormData;
   if (!isFormData && !headers.has('Content-Type') && options.body !== undefined) {
     headers.set('Content-Type', 'application/json');
+  }
+
+  const token = getStoredAccessToken();
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
   }
 
   const method = (options.method || 'GET').toUpperCase();
@@ -70,5 +100,13 @@ export async function apiFetch(path, options = {}, retry = true) {
     }
     throw err;
   }
+
+  if (data?.accessToken) {
+    setStoredAccessToken(data.accessToken);
+  }
+  if (path === '/api/auth/logout') {
+    setStoredAccessToken('');
+  }
+
   return data;
 }

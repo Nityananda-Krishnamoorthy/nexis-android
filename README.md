@@ -1,6 +1,6 @@
 # NEXIS Android App
 
-Capacitor Android application for the **NEXIS** social platform.
+Capacitor Android application for the **NEXIS** social platform, pre-configured to connect to the live production backend at `https://nexis-social-platform.onrender.com`.
 
 ## Prerequisites
 - Node.js 20+
@@ -16,6 +16,6 @@ npm run apk:debug
 
 Output APK: `android/app/build/outputs/apk/debug/app-debug.apk`
 
-### Connecting to Backend Server
-- **Android Emulator**: connects to `http://10.0.2.2:3001` automatically.
-- **Physical Phone**: set `VITE_API_BASE_URL=http://YOUR_SERVER_IP_OR_DOMAIN:3001` before running `npm run apk:debug`.
+### Custom API Endpoint (Optional)
+- By default, the Android app connects to `https://nexis-social-platform.onrender.com`.
+- To target a different backend URL, set `VITE_API_BASE_URL=https://your-server.example.com` before running `npm run apk:debug`.
