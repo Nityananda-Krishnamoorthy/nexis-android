@@ -2,6 +2,11 @@
 
 Capacitor Android application for the **NEXIS** social platform, pre-configured to connect to the live production backend at `https://nexis-social-platform.onrender.com`.
 
+## Download & Install APK
+
+- **Latest APK**: [`releases/nexis-v2.0.0.apk`](./releases/nexis-v2.0.0.apk)
+- Download it on your Android phone and open the file to install.
+
 ## Prerequisites
 - Node.js 20+
 - Java 21 (`org.gradle.java.home` configured in `android/gradle.properties`)
